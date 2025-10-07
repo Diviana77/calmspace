@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CalmSpace — One-click Relief</title>
+  <style>
+    :root{
+      --bg:#f3faf7; --card:#ffffff; --muted:#6b7280; --accent:#6bb3c6;
+      --accent-2:#a0d9d3; --danger:#d9534f; --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,#ebf7f5 0%, #f8fff9 100%);
+      color:#063741;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+    }
+    .app{
+      width:980px;
+      max-width:94%;
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:0 8px 30px rgba(6,55,65,0.08);
+      padding:28px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:20px;
+      align-items:start;
+    }
+    header{grid-column:1/-1; display:flex; align-items:center; gap:16px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+    .left{
+      padding:14px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.8), rgba(250,255,255,0.9));
+      border-radius:10px;
+      padding:18px;
+      margin-bottom:12px;
+    }
+    .cta{
+      display:flex;
+      gap:12px;
+      margin-top:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    button.primary{
+      background:var(--accent);
+      color:white;
+      border:0;
+      padding:12px 18px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      box-shadow: 0 6px 18px rgba(107,179,198,0.18);
+    }
+    button.ghost{
+      background:transparent;
+      border:1px solid var(--accent);
+      color:var(--accent);
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+    .breath-visual{
+      height:260px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .circle{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent-2), var(--accent));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:18px;
+      transition: transform 1s ease;
+      box-shadow: 0 8px 30px rgba(107,179,198,0.2);
+    }
+    .controls{display:flex;gap:8px; align-items:center; margin-top:12px}
+    label.small{font-size:13px;color:var(--muted)}
+    .mood{
+      display:grid;
+      gap:10px;
+      margin-top:14px;
+    }
+    .mood input[type=range]{width:100%}
+    .right{
+      padding:14px;
+      border-left:1px dashed rgba(6,55,65,0.05)
+    }
+    .help{
+      font-size:14px;color:var(--muted);
+      margin-top:8px;
+    }
+    footer{grid-column:1/-1; text-align:center; margin-top:8px; color:var(--muted); font-size:13px}
+    .history{margin-top:10px; max-height:220px; overflow:auto; padding-right:6px}
+    .entry{padding:8px;border-radius:8px;background:linear-gradient(180deg,#f9fff9,#ffffff); margin-bottom:8px; border:1px solid rgba(6,55,65,0.03)}
+    .danger{background:linear-gradient(180deg,#fff6f6,#fff)};
+    .small-btn{background:#fff;border:1px solid rgba(6,55,65,0.06); padding:6px 8px;border-radius:8px;cursor:pointer}
+    .badge{display:inline-block;padding:6px 8px;border-radius:8px;background:var(--accent-2); color:#05343a; font-weight:600}
+    @media(max-width:880px){
+      .app{grid-template-columns:1fr; padding:18px}
+      .right{border-left:0}
+      .breath-visual{height:200px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="CalmSpace">
+    <header>
+      <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#fff,#e6fffb);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b5250">CS</div>
+      <div>
+        <h1>CalmSpace — One-click Relief</h1>
+        <p class="lead">3 menit napas terpandu untuk menenangkan pikiran. Mudah, cepat, dan aman.</p>
+      </div>
+    </header>
+
+    <main class="left" id="main">
+      <section class="card" aria-labelledby="reliefTitle">
+        <h2 id="reliefTitle">One-click Relief</h2>
+        <p class="help">Mulai sesi napas terpandu. Kamu akan dibimbing suara (text-to-speech) dan animasi lingkaran. Tidak perlu login.</p>
+
+        <div class="breath-visual" aria-hidden="true">
+          <div id="circle" class="circle" role="img" aria-label="visual pernapasan">READY</div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="startBtn">Mulai 3 Menit</button>
+          <button class="ghost" id="stopBtn" disabled>Stop</button>
+          <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+            <label class="small" for="duration">Durasi</label>
+            <select id="duration" aria-label="Pilih durasi">
+              <option value="3">3 menit</option>
+              <option value="5">5 menit</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mood" style="margin-top:14px;">
+          <label class="small" for="moodBefore">Mood sebelum sesi: <span id="moodBeforeVal">5</span>/10</label>
+          <input type="range" id="moodBefore" min="1" max="10" value="5" />
+          <label class="small" for="moodAfter">Mood setelah sesi (isi setelah selesai): <span id="moodAfterVal">-</span></label>
+          <input type="range" id="moodAfter" min="1" max="10" value="5" />
+          <div style="display:flex;gap:8px">
+            <button id="saveMood" class="small-btn">Simpan Mood</button>
+            <button id="clearMood" class="small-btn">Hapus Riwayat</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="howTitle">
+        <h2 id="howTitle">Bagaimana cara pakai?</h2>
+        <ol style="margin:8px 0 0 18px; color:var(--muted)">
+          <li>Buka halaman ini saat merasa tegang.</li>
+          <li>Pilih durasi lalu klik <strong>Mulai</strong>.</li>
+          <li>Catat mood sebelum & sesudah, lalu simpan.</li>
+        </ol>
+        <p style="margin-top:10px; color:var(--muted)">Kamu bisa menonaktifkan suara bila tidak ingin audio (gunakan kontrol volume browser).</p>
+      </section>
+
+      <section class="card" aria-labelledby="learnTitle">
+        <h2 id="learnTitle">Toolkit singkat</h2>
+        <p class="help">Teknik pernapasan sederhana yang dipakai: <strong>Box Breathing</strong> (tarik-hold-hembus-hold). Visual lingkaran mengikuti ritme.</p>
+        <p class="help" style="margin-top:8px">Jika kamu merasa kesulitan berat atau terancam menyakiti diri sendiri, <strong>hubungi layanan darurat lokal</strong> atau penyedia layanan kesehatan mental di kotamu.</p>
+      </section>
+    </main>
+
+    <aside class="right" aria-label="Side panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="badge">Relaksasi Cepat</div>
+          <div style="margin-top:8px; font-weight:700">Durasi: <span id="currentDuration">3 menit</span></div>
+        </div>
+        <div style="text-align:right">
+          <button id="helpBtn" class="small-btn">Help</button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <h3 style="margin:0 0 8px 0">Riwayat Mood</h3>
+        <div id="history" class="history" aria-live="polite"></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Quick Tools</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="copySession" class="small-btn">Salin Rangkuman</button>
+          <button id="download" class="small-btn">Unduh Riwayat</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;font-size:13px;color:var(--muted)">
+        <strong>Disclaimer</strong>
+        <p style="margin:6px 0 0">CalmSpace bukan pengganti terapis profesional. Untuk kondisi serius, cari bantuan profesional.</p>
+      </div>
+    </aside>
+
+    <footer>
+      Dibuat oleh Kelompok — untuk tujuan prototipe & uji coba. Simpan riwayat disimpan di browser.
+    </footer>
+  </div>
+
+  <script>
+    // Simple CalmSpace MVP logic
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const circle = document.getElementById('circle');
+    const durationSel = document.getElementById('duration');
+    const currentDuration = document.getElementById('currentDuration');
+    const moodBefore = document.getElementById('moodBefore');
+    const moodAfter = document.getElementById('moodAfter');
+    const moodBeforeVal = document.getElementById('moodBeforeVal');
+    const moodAfterVal = document.getElementById('moodAfterVal');
+    const saveMood = document.getElementById('saveMood');
+    const clearMood = document.getElementById('clearMood');
+    const historyEl = document.getElementById('history');
+    const helpBtn = document.getElementById('helpBtn');
+    const copySession = document.getElementById('copySession');
+    const downloadBtn = document.getElementById('download');
+
+    let sessionTimer = null;
+    let breathInterval = null;
+    let sessionActive = false;
+
+    // Initialize
+    durationSel.addEventListener('change', e => {
+      currentDuration.textContent = e.target.value + ' menit';
+    });
+
+    moodBefore.addEventListener('input', () => {
+      moodBeforeVal.textContent = moodBefore.value;
+    });
+    moodAfter.addEventListener('input', () => {
+      moodAfterVal.textContent = moodAfter.value;
+    });
+
+    function speak(text, rate=1.0) {
+      if (!('speechSynthesis' in window)) return;
+      const ut = new SpeechSynthesisUtterance(text);
+      ut.lang = 'id-ID';
+      ut.rate = rate;
+      ut.volume = 1.0;
+      // choose a calm voice if available
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length) {
+        ut.voice = voices.find(v => v.lang.startsWith('id')) || voices[0];
+      }
+      window.speechSynthesis.speak(ut);
+    }
+
+    function startSession() {
+      if (sessionActive) return;
+      sessionActive = true;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      const minutes = parseInt(durationSel.value,10);
+      const totalSeconds = minutes * 60;
+      let elapsed = 0;
+
+      // starting voice
+      speak('Mulai sesi relaksasi. Duduk dengan nyaman. Tarik napas perlahan mengikuti lingkaran.', 0.95);
+      circle.textContent = 'Tarik';
+
+      // Breath pattern: 4s in, 4s hold, 6s out, 4s hold => total 18s per cycle (box breathing variant)
+      const pattern = [
+        {label:'Tarik', seconds:4},
+        {label:'Tahan', seconds:4},
+        {label:'Hembuskan', seconds:6},
+        {label:'Tahan', seconds:4}
+      ];
+      let patternIndex = 0;
+      let phaseTimeLeft = pattern[0].seconds;
+
+      function updateVisual(label, progressFraction) {
+        // scale circle between 0.6 and 1.25
+        let scale = 1;
+        if (label === 'Tarik') scale = 1.25;
+        else if (label === 'Hembuskan') scale = 0.7;
+        else scale = 0.95;
+        circle.style.transform = `scale(${scale})`;
+        circle.textContent = label;
+      }
+
+      // initial
+      updateVisual(pattern[0].label, 0);
+
+      breathInterval = setInterval(() => {
+        phaseTimeLeft -= 1;
+        if (phaseTimeLeft <= 0) {
+          patternIndex = (patternIndex + 1) % pattern.length;
+          phaseTimeLeft = pattern[patternIndex].seconds;
+          // voice cue briefly
+          const cue = pattern[patternIndex].label;
+          speak(cue, 1.05);
+          updateVisual(cue, 0);
+        }
+        elapsed += 1;
+        if (elapsed >= totalSeconds) {
+          endSession();
+        }
+      }, 1000);
+
+      // session timer in case we need to stop
+      sessionTimer = setTimeout(() => {
+        endSession();
+      }, totalSeconds * 1000);
+    }
+
+    function endSession() {
+      if (!sessionActive) return;
+      sessionActive = false;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      clearInterval(breathInterval);
+      clearTimeout(sessionTimer);
+      breathInterval = null;
+      sessionTimer = null;
+      circle.style.transform = 'scale(1)';
+      circle.textContent = 'Selesai';
+      speak('Selesai. Hentikan aktivasi pernapasan. Luangkan waktu sejenak untuk mencatat perasaanmu.', 1);
+      // set moodAfter default to current value shown if not changed by user
+      moodAfterVal.textContent = moodAfter.value;
+      // automatically focus mood after
+      moodAfter.focus();
+    }
+
+    startBtn.addEventListener('click', startSession);
+    stopBtn.addEventListener('click', endSession);
+
+    // Mood storage
+    function loadHistory() {
+      const raw = localStorage.getItem('calmspace_history');
+      let arr = [];
+      try { arr = raw ? JSON.parse(raw) : []; } catch(e){ arr = []; }
+      renderHistory(arr);
+      return arr;
+    }
+
+    function renderHistory(arr) {
+      historyEl.innerHTML = '';
+      if (!arr.length) {
+        historyEl.innerHTML = '<div style="color:var(--muted)">Belum ada riwayat mood. Simpan setelah sesi.</div>';
+        return;
+      }
+      arr.slice().reverse().forEach(item => {
+        const d = new Date(item.t);
+        const node = document.createElement('div');
+        node.className = 'entry';
+        node.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${item.note || 'Sesi'}</strong><div style="font-size:12px;color:var(--muted)">${d.toLocaleString()}</div></div>
+            <div style="text-align:right"><div style="font-weight:700">${item.before} → ${item.after}</div><div style="font-size:12px;color:var(--muted)">durasi ${item.d}m</div></div>
+          </div>`;
+        historyEl.appendChild(node);
+      });
+    }
+
+    saveMood.addEventListener('click', () => {
+      const before = parseInt(moodBefore.value,10);
+      const after = parseInt(moodAfter.value,10);
+      const d = parseInt(durationSel.value,10);
+      const note = prompt('Catatan singkat (opsional):','');
+      const arr = loadHistory();
+      arr.push({t: Date.now(), before, after, d, note});
+      localStorage.setItem('calmspace_history', JSON.stringify(arr));
+      renderHistory(arr);
+      alert('Mood tersimpan. Terima kasih sudah mencatat perasaanmu :)');
+    });
+
+    clearMood.addEventListener('click', () => {
+      if (!confirm('Hapus seluruh riwayat mood di browser ini?')) return;
+      localStorage.removeItem('calmspace_history');
+      renderHistory([]);
+    });
+
+    // Help modal (simple alert pattern)
+    helpBtn.addEventListener('click', () => {
+      alert('Jika kondisi serius atau berbahaya: segera hubungi layanan darurat setempat.\n\nJika kamu butuh bantuan kesehatan mental, cari kontak layanan kesehatan mental di kotamu atau hubungi pihak sekolah/kampus. CalmSpace bukan pengganti bantuan profesional.');
+    });
+
+    copySession.addEventListener('click', async () => {
+      const arr = loadHistory();
+      if (!arr.length) { alert('Belum ada riwayat yang disimpan.'); return; }
+      const txt = arr.map(it => `${new Date(it.t).toLocaleString()}: ${it.before} → ${it.after} (${it.d}m) ${it.note? '- '+it.note:''}`).join('\n');
+      try {
+        await navigator.clipboard.writeText(txt);
+        alert('Rangkuman riwayat disalin ke clipboard.');
+      } catch(e){ alert('Tidak bisa menyalin ke clipboard.'); }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const arr = loadHistory();
+      const blob = new Blob([JSON.stringify(arr, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'calmspace_history.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // initial render
+    renderHistory(loadHistory());
+
+    // Accessibility: stop speech when leaving page
+    window.addEventListener('beforeunload', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  </script>
+</body>
+</html>
